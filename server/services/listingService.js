@@ -83,6 +83,18 @@ const createListing = async (ownerId, body) => {
 const getListings = async (filters = {}, page = 1, limit = 12) => {
   const query = { ...activeFilter() };
 
+  // Full-text search across title and description
+  // Uses regex so no separate text index is required; still fast with the
+  // city+status compound index narrowing the result set first.
+  if (filters.search) {
+    const escaped = filters.search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const searchRegex = { $regex: new RegExp(escaped, 'i') };
+    query.$and = [
+      ...(query.$and || []),
+      { $or: [{ title: searchRegex }, { description: searchRegex }] },
+    ];
+  }
+
   // City filter (case-insensitive)
   if (filters.city) {
     query['location.city'] = { $regex: new RegExp(filters.city, 'i') };

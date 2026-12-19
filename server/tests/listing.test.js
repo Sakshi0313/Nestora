@@ -299,6 +299,66 @@ describe('DELETE /api/listings/:id', () => {
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
+describe('GET /api/listings — search and filters', () => {
+  test('search by keyword in title returns matching listings', async () => {
+    const cookie = await registerUser('search@example.com');
+    await request(app).post('/api/listings').set('Cookie', cookie)
+      .send(validListing({ title: 'Cozy furnished room near Wakad bridge Pune' }));
+    await request(app).post('/api/listings').set('Cookie', cookie)
+      .send(validListing({ title: 'Spacious private room in Hinjawadi IT area' }));
+
+    const res = await request(app).get('/api/listings?search=Wakad');
+    expect(res.body.data.listings.length).toBe(1);
+    expect(res.body.data.listings[0].title).toMatch(/Wakad/i);
+  });
+
+  test('search with no matches returns empty array', async () => {
+    const cookie = await registerUser('search2@example.com');
+    await request(app).post('/api/listings').set('Cookie', cookie)
+      .send(validListing());
+
+    const res = await request(app).get('/api/listings?search=nonexistentkeyword');
+    expect(res.body.data.listings.length).toBe(0);
+  });
+
+  test('filters by listing type', async () => {
+    const cookie = await registerUser('type@example.com');
+    await request(app).post('/api/listings').set('Cookie', cookie)
+      .send(validListing({ listingType: 'shared-room' }));
+    await request(app).post('/api/listings').set('Cookie', cookie)
+      .send(validListing({ listingType: 'entire-flat' }));
+
+    const res = await request(app).get('/api/listings?listingType=shared-room');
+    expect(res.body.data.listings.length).toBe(1);
+    expect(res.body.data.listings[0].listingType).toBe('shared-room');
+  });
+
+  test('sorts by rent ascending', async () => {
+    const cookie = await registerUser('sort@example.com');
+    await request(app).post('/api/listings').set('Cookie', cookie)
+      .send(validListing({ monthlyRent: 15000 }));
+    await request(app).post('/api/listings').set('Cookie', cookie)
+      .send(validListing({ monthlyRent: 7000 }));
+
+    const res = await request(app).get('/api/listings?sort=rent-asc');
+    expect(res.body.data.listings[0].monthlyRent).toBe(7000);
+    expect(res.body.data.listings[1].monthlyRent).toBe(15000);
+  });
+
+  test('pagination returns correct page and limit', async () => {
+    const cookie = await registerUser('page@example.com');
+    for (let i = 0; i < 5; i++) {
+      await request(app).post('/api/listings').set('Cookie', cookie).send(validListing());
+    }
+
+    const res = await request(app).get('/api/listings?page=1&limit=3');
+    expect(res.body.data.listings.length).toBe(3);
+    expect(res.body.data.pagination.totalPages).toBe(2);
+    expect(res.body.data.pagination.hasNext).toBe(true);
+  });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
 describe('GET /api/listings/my-listings', () => {
   test('returns only the authenticated user\'s listings', async () => {
     const ownerCookie = await registerUser('mine@example.com');

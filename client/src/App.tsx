@@ -19,6 +19,7 @@ const OnboardingPage = lazy(() => import('./pages/Profile/OnboardingPage'));
 const CreateListingPage = lazy(() => import('./pages/Rooms/CreateListingPage'));
 const MyListingsPage = lazy(() => import('./pages/Rooms/MyListingsPage'));
 const ListingDetailPage = lazy(() => import('./pages/Rooms/ListingDetailPage'));
+const RoomsPage = lazy(() => import('./pages/Rooms/RoomsPage'));
 
 function App() {
   return (
@@ -40,6 +41,7 @@ function App() {
               <Route path="/onboarding" element={<OnboardingPage />} />
               <Route path="/listings/create" element={<CreateListingPage />} />
               <Route path="/my-listings" element={<MyListingsPage />} />
+              <Route path="/rooms" element={<RoomsPage />} />
               <Route path="/rooms/:id" element={<ListingDetailPage />} />
             </Route>
 

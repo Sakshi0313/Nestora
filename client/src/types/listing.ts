@@ -51,6 +51,7 @@ export interface CreateListingInput {
 }
 
 export interface ListingFilters {
+  search?: string;
   city?: string;
   locality?: string;
   minRent?: string;
