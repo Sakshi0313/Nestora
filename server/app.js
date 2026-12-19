@@ -9,6 +9,7 @@ const cookieParser = require('cookie-parser');
 
 const healthRouter = require('./routes/health');
 const authRouter = require('./routes/auth');
+const usersRouter = require('./routes/users');
 const notFound = require('./middleware/notFound');
 const errorHandler = require('./middleware/errorHandler');
 
@@ -52,9 +53,15 @@ const globalLimiter = rateLimit({
 });
 app.use(globalLimiter);
 
+// ─── Static files ─────────────────────────────────────────────────────────────
+// Serve uploaded avatars. In production use Cloudinary instead.
+const path = require('path');
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+
 // ─── Routes ───────────────────────────────────────────────────────────────────
 app.use('/api', healthRouter);
 app.use('/api/auth', authRouter);
+app.use('/api/users', usersRouter);
 // Additional routers registered here as modules are completed.
 
 // ─── 404 handler ─────────────────────────────────────────────────────────────

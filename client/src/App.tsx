@@ -14,6 +14,8 @@ const HomePage = lazy(() => import('./pages/Home/HomePage'));
 const LoginPage = lazy(() => import('./pages/Auth/LoginPage'));
 const RegisterPage = lazy(() => import('./pages/Auth/RegisterPage'));
 const DashboardPage = lazy(() => import('./pages/Dashboard/DashboardPage'));
+const ProfilePage = lazy(() => import('./pages/Profile/ProfilePage'));
+const OnboardingPage = lazy(() => import('./pages/Profile/OnboardingPage'));
 
 function App() {
   return (
@@ -31,6 +33,8 @@ function App() {
             {/* Protected routes — require authentication */}
             <Route element={<ProtectedRoute />}>
               <Route path="/dashboard" element={<DashboardPage />} />
+              <Route path="/profile" element={<ProfilePage />} />
+              <Route path="/onboarding" element={<OnboardingPage />} />
               {/* Additional protected routes added per module */}
             </Route>
 

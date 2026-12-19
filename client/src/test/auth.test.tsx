@@ -98,7 +98,7 @@ describe('RegisterPage', () => {
 
 // ─────────────────────────────────────────────────────────────────────────────
 describe('LoginPage', () => {
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => { vi.clearAllMocks(); });
 
   test('renders email and password fields', () => {
     renderWithAuth(<LoginPage />, mockAuthContext());
