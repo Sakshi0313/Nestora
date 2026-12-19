@@ -1,47 +1,44 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+// App.tsx — Root router with auth guards.
+// Public routes redirect authenticated users to /dashboard.
+// Protected routes redirect unauthenticated users to /login.
 
-/**
- * App.tsx — root router.
- *
- * Module 0 provides only the shell. Full page routing is added in Module 2
- * (Auth) through Module 12 (Integration). Each module imports its pages here.
- */
+import { lazy, Suspense } from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
+import { ProtectedRoute } from './routes/ProtectedRoute';
+import { PublicRoute } from './routes/PublicRoute';
+import { LoadingSpinner } from './components/common/LoadingSpinner';
+
+// Lazy-load pages so each module's pages are only bundled when needed
+const HomePage = lazy(() => import('./pages/Home/HomePage'));
+const LoginPage = lazy(() => import('./pages/Auth/LoginPage'));
+const RegisterPage = lazy(() => import('./pages/Auth/RegisterPage'));
+const DashboardPage = lazy(() => import('./pages/Dashboard/DashboardPage'));
+
 function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        {/* Module 0 placeholder — replaced in Module 12 */}
-        <Route
-          path="*"
-          element={
-            <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-gradient-to-br from-brand-50 to-white p-8">
-              <div className="flex items-center gap-3">
-                {/* Simple SVG logo placeholder */}
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="40"
-                  height="40"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="#6475f3"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-                  <polyline points="9 22 9 12 15 12 15 22" />
-                </svg>
-                <h1 className="text-3xl font-bold text-brand-600">Nestora</h1>
-              </div>
-              <p className="text-gray-500">Find your space. Find your people.</p>
-              <span className="rounded-full bg-brand-100 px-3 py-1 text-xs font-medium text-brand-700">
-                Module 0 — Architecture initialized
-              </span>
-            </div>
-          }
-        />
-      </Routes>
+      <AuthProvider>
+        <Suspense fallback={<LoadingSpinner fullScreen />}>
+          <Routes>
+            {/* Public routes — redirect to dashboard if already logged in */}
+            <Route element={<PublicRoute />}>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/register" element={<RegisterPage />} />
+            </Route>
+
+            {/* Protected routes — require authentication */}
+            <Route element={<ProtectedRoute />}>
+              <Route path="/dashboard" element={<DashboardPage />} />
+              {/* Additional protected routes added per module */}
+            </Route>
+
+            {/* Catch-all */}
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Suspense>
+      </AuthProvider>
     </BrowserRouter>
   );
 }
