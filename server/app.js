@@ -10,6 +10,7 @@ const cookieParser = require('cookie-parser');
 const healthRouter = require('./routes/health');
 const authRouter = require('./routes/auth');
 const usersRouter = require('./routes/users');
+const listingsRouter = require('./routes/listings');
 const notFound = require('./middleware/notFound');
 const errorHandler = require('./middleware/errorHandler');
 
@@ -62,7 +63,7 @@ app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 app.use('/api', healthRouter);
 app.use('/api/auth', authRouter);
 app.use('/api/users', usersRouter);
-// Additional routers registered here as modules are completed.
+app.use('/api/listings', listingsRouter);
 
 // ─── 404 handler ─────────────────────────────────────────────────────────────
 app.use(notFound);

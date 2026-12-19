@@ -16,6 +16,9 @@ const RegisterPage = lazy(() => import('./pages/Auth/RegisterPage'));
 const DashboardPage = lazy(() => import('./pages/Dashboard/DashboardPage'));
 const ProfilePage = lazy(() => import('./pages/Profile/ProfilePage'));
 const OnboardingPage = lazy(() => import('./pages/Profile/OnboardingPage'));
+const CreateListingPage = lazy(() => import('./pages/Rooms/CreateListingPage'));
+const MyListingsPage = lazy(() => import('./pages/Rooms/MyListingsPage'));
+const ListingDetailPage = lazy(() => import('./pages/Rooms/ListingDetailPage'));
 
 function App() {
   return (
@@ -35,7 +38,9 @@ function App() {
               <Route path="/dashboard" element={<DashboardPage />} />
               <Route path="/profile" element={<ProfilePage />} />
               <Route path="/onboarding" element={<OnboardingPage />} />
-              {/* Additional protected routes added per module */}
+              <Route path="/listings/create" element={<CreateListingPage />} />
+              <Route path="/my-listings" element={<MyListingsPage />} />
+              <Route path="/rooms/:id" element={<ListingDetailPage />} />
             </Route>
 
             {/* Catch-all */}
